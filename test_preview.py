@@ -98,17 +98,74 @@ direct_pdf = build_diagnostic_pdf(**arguments)
 assert direct_pdf.startswith(b"%PDF-") and direct_pdf.rstrip().endswith(b"%%EOF")
 print("PASS - Rapport PDF Atlas et mode ratios directs", flush=True)
 
+from io import BytesIO
+from openpyxl import load_workbook
+from studio_engine import financial_template, read_financial_template, compare_scenarios, sensitivity_grid
+
+xlsx = financial_template(atlas)
+company, unit, values = read_financial_template(xlsx)
+assert company == "Atlas Industries — Démo" and unit == "MDH"
+assert values == atlas
+np.testing.assert_allclose(calculate_core_ratios(values), ratios)
+
+def reject_xlsx(content):
+    try:
+        read_financial_template(content)
+    except ValueError:
+        return
+    raise AssertionError("Fichier invalide accepté")
+
+reject_xlsx(financial_template())
+for field, invalid in [("cash", atlas["cash"]+1), ("sales", "=120"), ("sales", None)]:
+    wb = load_workbook(BytesIO(xlsx))
+    ws = wb["Etats_financiers"]
+    for row in ws.iter_rows(min_row=2):
+        if row[0].value == field:
+            row[2].value = invalid
+    buffer = BytesIO()
+    wb.save(buffer)
+    reject_xlsx(buffer.getvalue())
+print("PASS - Import Excel Atlas et rejet des fichiers invalides", flush=True)
+
+scenarios = json.loads(Path("assets/stress_scenarios.json").read_text(encoding="utf-8"))
+comparison = compare_scenarios(atlas, scenarios, core, ranges)
+assert len(comparison) == 10
+assert comparison["Probabilite_calibree"].isna().sum() >= 2
+grid = sensitivity_grid(atlas, core, ranges)
+assert len(grid) == 42
+reference = grid[(grid["Ventes (%)"]==0)&(grid["Coûts variables (%)"]==0)].iloc[0]
+assert np.isclose(reference["Risque estimé (%)"], p*100)
+assert np.isclose(reference["Résultat net"], 6)
+print("PASS - Dix scenarios et matrice de 42 combinaisons", flush=True)
+
+next(r for r in at.radio if r.label == "Mode de saisie").set_value("Importer Excel").run()
+clean(at)
+assert any(e.proto.label == "Modèle Excel vierge" for e in at.get("download_button"))
+assert any(e.proto.label == "Exemple Atlas Industries" for e in at.get("download_button"))
+print("PASS - Interface import Excel", flush=True)
+
+
 navigate(at, "Stress Testing")
 next(s for s in at.selectbox if s.label == "Scénario financier").set_value("Crise commerciale").run()
 clean(at)
 click(at, "Simuler le scénario")
 assert any(m.label == "Risque sous stress" and "3.87" in m.value for m in at.metric)
 print("PASS - Simulation de crise commerciale", flush=True)
+click(at, "Comparer les dix scénarios")
+assert any(e.proto.label == "Télécharger les résultats" for e in at.get("download_button"))
+click(at, "Calculer les 42 combinaisons")
+assert len(at.get("plotly_chart")) >= 2
+next(s for s in at.selectbox if s.label == "Indicateur de la matrice").set_value("Résultat net").run()
+clean(at)
+print("PASS - Laboratoire de sensibilite interactif", flush=True)
+
 navigate(at, "Portfolio Monitor")
 assert any(m.label == "Entreprises analysées" and str(m.value) == "6" for m in at.metric)
 print("PASS - Portefeuille de demonstration", flush=True)
 navigate(at, "Model Laboratory")
 navigate(at, "Méthodologie")
+navigate(at, "Démonstration")
+assert any(b.key == "demo_step_02" for b in at.button)
 navigate(at, "Accueil")
-print("PASS - Navigation des six espaces", flush=True)
+print("PASS - Navigation des sept espaces et mode soutenance", flush=True)
 print("FINSENTINEL PRO - TESTS PREVUS REUSSIS", flush=True)
