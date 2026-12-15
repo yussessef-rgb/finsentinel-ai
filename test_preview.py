@@ -56,6 +56,48 @@ next(c for c in at.checkbox if "SHAP" in c.label).check().run()
 clean(at)
 assert len(at.get("plotly_chart")) >= 2, "Graphique SHAP absent"
 print("PASS - Diagnostic, jauge et SHAP", flush=True)
+next(c for c in at.checkbox if c.key == "prepare_pdf").check().run()
+clean(at)
+assert any(e.proto.label == "Télécharger le rapport PDF" for e in at.get("download_button")), "Export PDF absent"
+next(c for c in at.checkbox if "Afficher les explications SHAP" in c.label).uncheck().run()
+clean(at)
+assert any(e.proto.label == "Télécharger le rapport PDF" for e in at.get("download_button")), "PDF dépend de l'affichage SHAP"
+print("PASS - Export PDF intégré au diagnostic", flush=True)
+
+from report_engine import build_diagnostic_pdf
+from explainability_engine import build_explainer, explain_financial_data
+from financial_action_engine import generate_investigation_plan
+from financial_ratio_engine import financial_statements
+
+dictionary = pd.read_csv("assets/FinSentinel_Data_Dictionary.csv").set_index("Variable")
+with np.load("assets/background_core.npz", allow_pickle=False) as f:
+    explanation = explain_financial_data(ratios, core, build_explainer(core, f["background"]))
+records = []
+for j, feature in enumerate(explanation.feature_names):
+    var = feature.replace("missingindicator_", "", 1)
+    indicator = feature.startswith("missingindicator_")
+    v = float(explanation.values[0, j])
+    records.append({"Indicateur": ("Indicateur de disponibilité — " if indicator else "") + dictionary.loc[var, "Indicateur"],
+                    "Variable_origine": var, "Famille": dictionary.loc[var, "Famille"],
+                    "Contribution_SHAP": v, "Contribution_points": v*100,
+                    "Donnee_originale_manquante": False, "Est_indicateur_manquant": indicator})
+details = pd.DataFrame(records)
+table = ratios.T.reset_index()
+table.columns = ["Variable", "Valeur"]
+table["Indicateur"] = table["Variable"].map(dictionary["Indicateur"])
+pred = predict_company_risk(ratios, core).iloc[0]
+arguments = dict(company="Atlas Industries — Démo", model=core["model_name"],
+                 raw_score=float(pred["Score_brut"]), probability=float(pred["Probabilite_calibree"]),
+                 alert=bool(pred["Alerte"]), altman=float(calculate_altman_score(ratios).iloc[0]),
+                 zone="Zone grise", ratios=table, details=details,
+                 actions=generate_investigation_plan(details), reference_shap=float(explanation.base_values[0]))
+pdf = build_diagnostic_pdf(**arguments, financials=financial_statements(atlas), unit="MDH")
+assert pdf.startswith(b"%PDF-") and pdf.rstrip().endswith(b"%%EOF") and len(pdf)>4000
+Path("FinSentinel_Atlas_Demo.pdf").write_bytes(pdf)
+direct_pdf = build_diagnostic_pdf(**arguments)
+assert direct_pdf.startswith(b"%PDF-") and direct_pdf.rstrip().endswith(b"%%EOF")
+print("PASS - Rapport PDF Atlas et mode ratios directs", flush=True)
+
 navigate(at, "Stress Testing")
 next(s for s in at.selectbox if s.label == "Scénario financier").set_value("Crise commerciale").run()
 clean(at)
