@@ -1,0 +1,65 @@
+﻿Variable,Indicateur,Famille,Formule,Source,Precautions
+Attr1,ROA,Rentabilité,RN / AT,UCI - Polish Companies Bankruptcy,
+Attr2,Endettement global,Solvabilité,PE / AT,UCI - Polish Companies Bankruptcy,
+Attr3,Fonds de roulement relatif,Liquidité,FR / AT,UCI - Polish Companies Bankruptcy,
+Attr4,Liquidité générale,Liquidité,AC / PC,UCI - Polish Companies Bankruptcy,
+Attr5,Marge de liquidité en jours,Liquidité,(Trésorerie + titres CT + créances - PC) / (Charges exploitation - amortissements) * 365,UCI - Polish Companies Bankruptcy,
+Attr6,Bénéfices accumulés relatifs,Solvabilité,Bénéfices accumulés / AT,UCI - Polish Companies Bankruptcy,
+Attr7,Rentabilité opérationnelle des actifs,Rentabilité,EBIT / AT,UCI - Polish Companies Bankruptcy,
+Attr8,Couverture du passif par les fonds propres,Solvabilité,CP / PE,UCI - Polish Companies Bankruptcy,
+Attr9,Rotation des actifs,Activité,Ventes / AT,UCI - Polish Companies Bankruptcy,Comparer avec Attr36 : définitions proches.
+Attr10,Autonomie financière,Solvabilité,CP / AT,UCI - Polish Companies Bankruptcy,
+Attr11,Rentabilité ajustée des actifs,Rentabilité,(RB + éléments exceptionnels + charges financières) / AT,UCI - Polish Companies Bankruptcy,
+Attr12,Couverture du passif courant,Couverture,RB / PC,UCI - Polish Companies Bankruptcy,
+Attr13,Marge brute ajustée,Rentabilité,(RB + amortissements) / Ventes,UCI - Polish Companies Bankruptcy,Ne pas assimiler automatiquement à un cash-flow.
+Attr14,Rentabilité brute avant intérêts,Rentabilité,(RB + intérêts) / AT,UCI - Polish Companies Bankruptcy,
+Attr15,Durée théorique de couverture du passif,Couverture,PE * 365 / (RB + amortissements),UCI - Polish Companies Bankruptcy,
+Attr16,Couverture du passif exigible,Couverture,(RB + amortissements) / PE,UCI - Polish Companies Bankruptcy,
+Attr17,Solvabilité générale,Solvabilité,AT / PE,UCI - Polish Companies Bankruptcy,
+Attr18,Rentabilité brute des actifs,Rentabilité,RB / AT,UCI - Polish Companies Bankruptcy,
+Attr19,Marge sur résultat brut,Rentabilité,RB / Ventes,UCI - Polish Companies Bankruptcy,
+Attr20,Durée de stockage sur ventes,Activité,Stocks * 365 / Ventes,UCI - Polish Companies Bankruptcy,
+Attr21,Indice de croissance des ventes,Structure et croissance,Ventes N / Ventes N-1,UCI - Polish Companies Bankruptcy,"Un indice de 1,10 correspond à une croissance de 10 %."
+Attr22,Rentabilité d'exploitation des actifs,Rentabilité,RE / AT,UCI - Polish Companies Bankruptcy,
+Attr23,Marge nette,Rentabilité,RN / Ventes,UCI - Polish Companies Bankruptcy,
+Attr24,Rentabilité brute sur trois ans,Rentabilité,RB sur 3 ans / AT,UCI - Polish Companies Bankruptcy,Méthode exacte d'agrégation sur 3 ans à vérifier.
+Attr25,Fonds propres hors capital social,Solvabilité,(CP - Capital social) / AT,UCI - Polish Companies Bankruptcy,
+Attr26,Capacité de remboursement approximative,Couverture,(RN + amortissements) / PE,UCI - Polish Companies Bankruptcy,
+Attr27,Couverture des charges financières,Couverture,RE / Charges financières,UCI - Polish Companies Bankruptcy,Charges financières potentiellement différentes des seuls intérêts.
+Attr28,Fonds de roulement sur immobilisations,Structure et croissance,FR / AI,UCI - Polish Companies Bankruptcy,
+Attr29,Taille de l'entreprise,Structure et croissance,Logarithme de AT,UCI - Polish Companies Bankruptcy,Base du logarithme et unité monétaire à confirmer.
+Attr30,Passif net rapporté aux ventes,Solvabilité,(PE - Trésorerie) / Ventes,UCI - Polish Companies Bankruptcy,
+Attr31,Marge brute avant intérêts,Rentabilité,(RB + intérêts) / Ventes,UCI - Polish Companies Bankruptcy,
+Attr32,Passif courant en jours de coût,Activité,PC * 365 / CPV,UCI - Polish Companies Bankruptcy,Définition proche de Attr52.
+Attr33,Charges exploitation sur passif courant,Couverture,Charges exploitation / PC,UCI - Polish Companies Bankruptcy,
+Attr34,Charges exploitation sur passif exigible,Couverture,Charges exploitation / PE,UCI - Polish Companies Bankruptcy,
+Attr35,Rentabilité des ventes sur actifs,Rentabilité,RV / AT,UCI - Polish Companies Bankruptcy,
+Attr36,Rotation des actifs sur ventes totales,Activité,Ventes totales / AT,UCI - Polish Companies Bankruptcy,Comparer avec Attr9.
+Attr37,Actif courant hors stocks sur passif LT,Liquidité,(AC - Stocks) / Passif LT,UCI - Polish Companies Bankruptcy,
+Attr38,Poids des capitaux permanents,Structure et croissance,Capitaux permanents / AT,UCI - Polish Companies Bankruptcy,
+Attr39,Marge sur ventes,Rentabilité,RV / Ventes,UCI - Polish Companies Bankruptcy,
+Attr40,Liquidité immédiate approximative,Liquidité,(AC - Stocks - Créances) / PC,UCI - Polish Companies Bankruptcy,
+Attr41,Passif relatif aux ressources d'exploitation,Couverture,PE / ((RE + amortissements) * (12/365)),UCI - Polish Companies Bankruptcy,Convention temporelle de la formule à vérifier.
+Attr42,Marge d'exploitation,Rentabilité,RE / Ventes,UCI - Polish Companies Bankruptcy,
+Attr43,Durée du cycle stocks-clients,Activité,Délai clients + durée stocks,UCI - Polish Companies Bankruptcy,Ne retranche pas le délai fournisseurs.
+Attr44,Délai de recouvrement,Activité,Créances * 365 / Ventes,UCI - Polish Companies Bankruptcy,
+Attr45,Résultat net relatif aux stocks,Rentabilité,RN / Stocks,UCI - Polish Companies Bankruptcy,
+Attr46,Liquidité réduite,Liquidité,(AC - Stocks) / PC,UCI - Polish Companies Bankruptcy,
+Attr47,Durée de stockage sur coûts,Activité,Stocks * 365 / CPV,UCI - Polish Companies Bankruptcy,
+Attr48,EBITDA sur actifs selon UCI,Rentabilité,(RE - amortissements) / AT,UCI - Polish Companies Bankruptcy,UCI indique RE moins amortissements. Convention EBITDA à clarifier.
+Attr49,Marge EBITDA selon UCI,Rentabilité,(RE - amortissements) / Ventes,UCI - Polish Companies Bankruptcy,Même réserve de définition que Attr48.
+Attr50,Couverture du passif par actif courant,Liquidité,AC / PE,UCI - Polish Companies Bankruptcy,
+Attr51,Poids du passif courant,Solvabilité,PC / AT,UCI - Polish Companies Bankruptcy,
+Attr52,Passif CT en jours de coût,Activité,PC * 365 / CPV,UCI - Polish Companies Bankruptcy,Définition proche de Attr32.
+Attr53,Couverture des immobilisations par CP,Structure et croissance,CP / AI,UCI - Polish Companies Bankruptcy,
+Attr54,Couverture stable des immobilisations,Structure et croissance,Capitaux permanents / AI,UCI - Polish Companies Bankruptcy,
+Attr55,Fonds de roulement net,Liquidité,FR,UCI - Polish Companies Bankruptcy,Montant absolu : sensible à la taille et à l'unité monétaire.
+Attr56,Marge sur coût des produits vendus,Rentabilité,(Ventes - CPV) / Ventes,UCI - Polish Companies Bankruptcy,
+Attr57,Liquidité nette relative aux charges,Liquidité,(AC - Stocks - PC) / (Ventes - RB - amortissements),UCI - Polish Companies Bankruptcy,
+Attr58,Poids des coûts,Structure et croissance,Coûts totaux / Ventes totales,UCI - Polish Companies Bankruptcy,
+Attr59,Levier financier à long terme,Solvabilité,Passif LT / CP,UCI - Polish Companies Bankruptcy,Interprétation délicate si les capitaux propres sont négatifs.
+Attr60,Rotation des stocks sur ventes,Activité,Ventes / Stocks,UCI - Polish Companies Bankruptcy,
+Attr61,Rotation des créances,Activité,Ventes / Créances,UCI - Polish Companies Bankruptcy,
+Attr62,Passif courant en jours de ventes,Activité,PC * 365 / Ventes,UCI - Polish Companies Bankruptcy,
+Attr63,Couverture du passif courant par ventes,Couverture,Ventes / PC,UCI - Polish Companies Bankruptcy,
+Attr64,Rotation des immobilisations,Activité,Ventes / AI,UCI - Polish Companies Bankruptcy,

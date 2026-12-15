@@ -1,0 +1,21 @@
+{
+    "project": "FinSentinel AI",
+    "version": "0.7",
+    "method": "Tree SHAP",
+    "model_output": "probability",
+    "explained_output": "Raw before calibration",
+    "feature_perturbation": "interventional",
+    "background_population": "Train",
+    "background_size": 100,
+    "analysis_population": "Validation",
+    "analysis_size": 300,
+    "random_seed": 42,
+    "models": {
+        "Core": "Core | Random Forest",
+        "Advanced": "Advanced | XGBoost"
+    },
+    "protocol_hash": "86d6a1e81ee6190af975bd78c40d816c07a48122ca94a6ec72e316cd5dc6bc85",
+    "shap_version": "0.54.1",
+    "causal_interpretation": false,
+    "external_validation": false
+}
