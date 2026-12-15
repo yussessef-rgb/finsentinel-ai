@@ -532,7 +532,7 @@ with st.sidebar:
                   type="primary" if st.session_state["fs_page"] == destination else "secondary",
                   use_container_width=True, on_click=navigate, args=(destination,))
     st.divider()
-    st.caption("RESEARCH EDITION · 1.0 PREVIEW")
+    st.caption("RESEARCH EDITION · 1.0 STUDIO")
     st.caption("Prototype académique · Validation interne")
 
 page = st.session_state["fs_page"]
@@ -817,12 +817,11 @@ elif page == "Stress Testing":
 
     unit = "MDH" if selected == options[0] else st.session_state.get("financial_unit", "Unité de saisie")
     st.caption(f"Montants dans l’unité : {unit}")
-    preset = st.selectbox(
-        "Scénario financier",
-        list(SCENARIOS.keys())
-    )
-
-    default = SCENARIOS[preset]
+    preset_options = list(SCENARIOS.keys()) if selected == options[0] else ["Personnalisé"]
+    preset = st.selectbox("Scénario financier", preset_options)
+    if selected != options[0]:
+        st.caption("Scénario personnalisé : saisir les montants dans l’unité de votre entreprise.")
+    default = SCENARIOS.get(preset, {})
 
     with st.form("stress_form"):
 
