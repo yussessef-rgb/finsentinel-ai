@@ -992,20 +992,41 @@ elif page == "Portfolio Monitor":
         file_name=f"FinSentinel_{scope}_Template.csv"
     )
 
+    demo = st.checkbox("Charger un portefeuille fictif de démonstration", value=(scope == "Core"), key="demo_"+scope, disabled=(scope != "Core"))
+    if scope == "Advanced":
+        st.caption("La démonstration comptable génère uniquement les 14 ratios de Core.")
+
     uploaded = st.file_uploader(
         "Importer un portefeuille de ratios",
-        type=["csv", "xlsx"]
+        type=["csv", "xlsx"],
+        disabled=demo
     )
 
-    if uploaded:
+    if demo or uploaded is not None:
 
         try:
-
-            data = (
-                pd.read_csv(uploaded)
-                if uploaded.name.endswith(".csv")
-                else pd.read_excel(uploaded)
-            )
+            if demo:
+                cases = [
+                    ("Atlas Industries", {}),
+                    ("Nova Industrie", {"sales_change": -.20}),
+                    ("Horizon Distribution", {"variable_cost_inflation": .15}),
+                    ("Cedar Manufacturing", {"customer_delay_days": 45}),
+                    ("Orion Equipements", {"sales_change": -.25, "variable_cost_inflation": .15, "fixed_cost_change": .05, "customer_delay_days": 45, "inventory_change": .15, "interest_change": 3.0, "new_long_funding": 15}),
+                    ("Lumen Industries", {"sales_change": .15, "variable_cost_inflation": -.05, "fixed_cost_change": -.10, "customer_delay_days": -10})
+                ]
+                rows = []
+                for name, shocks in cases:
+                    simulation = apply_stress(ATLAS, **shocks)
+                    row = calculate_core_ratios(simulation["inputs"]).iloc[0].to_dict()
+                    rows.append({"Entreprise":name, **row})
+                data = pd.DataFrame(rows)
+                st.info("Six profils fictifs dérivés de scénarios comptables d’Atlas. Les scores sont calculés par le modèle, pas inventés.")
+            else:
+                data = (
+                    pd.read_csv(uploaded)
+                    if uploaded.name.lower().endswith(".csv")
+                    else pd.read_excel(uploaded)
+                )
 
             if data.empty:
                 raise ValueError("Le portefeuille est vide.")
@@ -1042,10 +1063,12 @@ elif page == "Portfolio Monitor":
                 int(result["Alerte"].sum())
             )
 
+            st.caption("Le classement Top-K est distinct du seuil fixe. Les scores ne constituent pas des probabilités validées pour une population marocaine.")
             fig = px.bar(
                 result.head(25),
                 x="Entreprise",
                 y="Probabilite_calibree",
+                labels={"Probabilite_calibree":"Estimation calibrée","Prioritaire":"Dossier prioritaire"},
                 color="Prioritaire",
                 color_discrete_map={True:RED, False:TEAL}
             )
@@ -1058,7 +1081,8 @@ elif page == "Portfolio Monitor":
             st.dataframe(
                 result,
                 hide_index=True,
-                use_container_width=True
+                use_container_width=True,
+                column_config={"Probabilite_calibree":st.column_config.NumberColumn("Estimation calibrée (0–1)",format="%.4f"),"Score_brut":st.column_config.NumberColumn("Score brut (0–1)",format="%.4f")}
             )
 
             download_csv(
