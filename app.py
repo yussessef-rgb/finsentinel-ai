@@ -296,7 +296,7 @@ def explain_company(x, scope):
         contribution = float(explanation.values[0, j])
 
         records.append({
-            "Indicateur": ("Information manquante — " if feature.startswith("missingindicator_") else "") + label_of(variable),
+            "Indicateur": ("Indicateur de disponibilité — " if feature.startswith("missingindicator_") else "") + label_of(variable),
             "Variable_origine": variable,
             "Famille": DICTIONARY.loc[variable, "Famille"],
             "Contribution_SHAP": contribution,
@@ -309,16 +309,16 @@ def explain_company(x, scope):
     details = pd.DataFrame(records)
     details["Impact"] = details["Contribution_points"].abs()
 
-    top = details.nlargest(12, "Impact").copy()
+    top = details.nlargest(12, "Impact").sort_values("Contribution_points").copy()
+    top["Effet sur le score"] = np.where(top["Contribution_points"] > 0, "Aggravant", "Protecteur")
 
     fig = px.bar(
-        top.sort_values("Contribution_points"),
+        top,
         x="Contribution_points",
         y="Indicateur",
         orientation="h",
-        color=top.sort_values("Contribution_points")[
-            "Contribution_points"
-        ].gt(0).map({True:"Aggravant", False:"Protecteur"}),
+        color="Effet sur le score",
+        labels={"Contribution_points":"Contribution au score brut (points de %)", "Indicateur":""},
         color_discrete_map={
             "Aggravant": RED,
             "Protecteur": TEAL
@@ -331,6 +331,7 @@ def explain_company(x, scope):
     )
 
     st.caption(
+        f"Référence SHAP : {float(explanation.base_values[0]):.2%} du score brut. "
         "Contributions SHAP en points du score brut, "
         "avant calibration. Interprétation non causale."
     )
@@ -360,15 +361,38 @@ def show_diagnosis(x, scope, company_name, statements=None):
 
     st.subheader(company_name)
 
-    a, b, c = st.columns(3)
-
-    a.metric(
-        "Estimation calibrée",
-        f'{result["Probabilite_calibree"]:.2%}'
-    )
-
-    b.metric("Altman Z'-Score", f"{z.iloc[0]:.4f}")
-    c.metric("Horizon étudié", "12 mois")
+    p = float(result["Probabilite_calibree"])
+    threshold = float(bundle["decision_threshold"])
+    epsilon = float(bundle["epsilon"])
+    clipped = np.clip(threshold, epsilon, 1-epsilon)
+    calibrated_threshold = float(bundle["calibrator"].predict_proba(
+        [[np.log(clipped/(1-clipped))]])[0, 1])
+    a, b = st.columns([1.15, 1])
+    with a:
+        gauge = go.Figure(go.Indicator(
+            mode="gauge+number",
+            value=p*100,
+            number={"suffix":" %", "valueformat":".2f", "font":{"color":RED if alert else TEAL}},
+            title={"text":"Estimation calibrée · 12 mois", "font":{"size":16}},
+            gauge={"axis":{"range":[0,100]}, "bar":{"color":RED if alert else TEAL},
+                   "bgcolor":"#EDF2F7", "borderwidth":0,
+                   "threshold":{"line":{"color":"#B7791F","width":3},"thickness":.85,"value":calibrated_threshold*100}}
+        ))
+        gauge.update_layout(height=280)
+        st.plotly_chart(style_chart(gauge), use_container_width=True)
+        st.caption(f"Trait ambre : seuil calibré indicatif de {calibrated_threshold:.2%}.")
+    with b:
+        st.metric("Altman Z'-Score", f"{z.iloc[0]:.4f}")
+        st.metric("Score brut du modèle", f'{result["Score_brut"]:.2%}')
+        st.caption(f'{bundle["model_name"]} · {len(bundle["features"])} ratios complets')
+    if statements is not None:
+        f = financial_statements(statements)
+        c1, c2, c3, c4 = st.columns(4)
+        c1.metric("Résultat net", f'{f["net_income"]:.2f}')
+        c2.metric("Trésorerie", f'{f["cash"]:.2f}')
+        c3.metric("Liquidité générale", f'{x["Attr4"].iloc[0]:.2f}×')
+        c4.metric("Endettement", f'{x["Attr2"].iloc[0]:.1%}')
+        st.caption("Montants dans l’unité de saisie ; ratios sans unité.")
 
     if alert:
         st.warning("Alerte IA : surveillance renforcée.")
@@ -585,18 +609,21 @@ elif page == "Diagnostic individuel":
             )
 
             values = {}
-            columns = st.columns(3)
-
-            for i, (field, value) in enumerate(ATLAS.items()):
-
-                with columns[i % 3]:
-
-                    values[field] = st.number_input(
-                        field_labels.get(field, field),
-                        value=float(value),
-                        step=.01 if field == "tax_rate" else 1.0,
-                        format="%.4f"
-                    )
+            groups = [
+                ("Compte de résultat", ["sales","previous_sales","variable_costs","fixed_costs","depreciation","other_ebit","interest","tax_rate"]),
+                ("Actif du bilan", ["fixed_assets","inventory","receivables","other_current_assets","cash"]),
+                ("Financement et capitaux propres", ["equity","retained_earnings","short_liabilities","long_liabilities"])
+            ]
+            for title, fields in groups:
+                with st.expander(title, expanded=(title == "Compte de résultat")):
+                    columns = st.columns(3)
+                    for i, field in enumerate(fields):
+                        with columns[i % 3]:
+                            values[field] = st.number_input(
+                                field_labels[field], value=float(ATLAS[field]),
+                                step=.01 if field == "tax_rate" else 1.0,
+                                format="%.4f", key="fin_"+field
+                            )
 
             submitted = st.form_submit_button(
                 "Lancer le diagnostic",
@@ -900,13 +927,10 @@ elif page == "Stress Testing":
             comparison = pd.DataFrame([initial, stressed])
 
             fig = px.bar(
-                comparison,
+                comparison.rename(columns={"Resultat_net":"Résultat net","Capitaux_propres":"Capitaux propres","Tresorerie_residuelle_theorique":"Trésorerie théorique"}),
                 x="Scenario",
-                y=[
-                    "Resultat_net",
-                    "Capitaux_propres",
-                    "Tresorerie_residuelle_theorique"
-                ],
+                y=["Résultat net","Capitaux propres","Trésorerie théorique"],
+                labels={"Scenario":"Situation","value":"Montant (unité de saisie)","variable":"Indicateur"},
                 barmode="group",
                 color_discrete_sequence=[TEAL, BLUE, RED]
             )
