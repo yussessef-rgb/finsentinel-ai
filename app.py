@@ -23,6 +23,7 @@ from altman_engine import (
 
 from stress_testing_engine import apply_stress
 from scenario_analysis_engine import evaluate_scenario
+from studio_engine import UNITS, financial_template, read_financial_template, compare_scenarios, sensitivity_grid
 
 st.set_page_config(
     page_title="FinSentinel AI",
@@ -352,7 +353,7 @@ def explain_company(x, scope, render=True):
     return details
 
 
-def show_diagnosis(x, scope, company_name, statements=None):
+def show_diagnosis(x, scope, company_name, statements=None, unit="Unité de saisie"):
     bundle = get_bundle(scope)
     x = validate_ratios(x, bundle)
 
@@ -395,7 +396,7 @@ def show_diagnosis(x, scope, company_name, statements=None):
         c2.metric("Trésorerie", f'{f["cash"]:.2f}')
         c3.metric("Liquidité générale", f'{x["Attr4"].iloc[0]:.2f}×')
         c4.metric("Endettement", f'{x["Attr2"].iloc[0]:.1%}')
-        st.caption("Montants dans l’unité de saisie ; ratios sans unité.")
+        st.caption(f"Montants en {unit} ; ratios sans unité.")
 
     if alert:
         st.warning("Alerte IA : surveillance renforcée.")
@@ -413,6 +414,24 @@ def show_diagnosis(x, scope, company_name, statements=None):
             + ", ".join(unusual)
         )
 
+    st.markdown("### Synthèse des signaux de surveillance")
+    signals = [
+        {"Signal":"Machine Learning", "Constat":"Alerte au seuil expérimental" if alert else "Pas d’alerte au seuil"},
+        {"Signal":"Altman", "Constat":str(zone)},
+        {"Signal":"Référence historique", "Constat":f"{len(unusual)} ratio(s) hors P01–P99"},
+    ]
+    if statements is not None:
+        f = financial_statements(statements)
+        signals += [
+            {"Signal":"Rentabilité", "Constat":"Résultat net négatif" if f["net_income"] < 0 else "Pas de perte nette"},
+            {"Signal":"Liquidité", "Constat":"Fonds de roulement net négatif" if f["working_capital"] < 0 else "Fonds de roulement net non négatif"},
+            {"Signal":"Solvabilité", "Constat":"Capitaux propres non positifs" if f["equity"] <= 0 else "Capitaux propres positifs"},
+            {"Signal":"Trésorerie", "Constat":"Sous 20 % du passif courant" if f["short_liabilities"] > 0 and f["cash"]/f["short_liabilities"] < .2 else "Pas d’alerte au seuil indicatif"}
+        ]
+    else:
+        signals.append({"Signal":"Trésorerie et postes comptables", "Constat":"Non évalués en mode ratios directs"})
+    st.dataframe(pd.DataFrame(signals), hide_index=True, use_container_width=True)
+    st.caption("Signaux distincts : aucun score composite n’est inventé. Le seuil de trésorerie de 20 % est indicatif.")
     if statements is not None:
         st.subheader("Alertes financières indépendantes")
 
@@ -474,7 +493,7 @@ def show_diagnosis(x, scope, company_name, statements=None):
                 reference_shap=details.attrs["reference_shap"],
                 financials=financial_statements(statements) if statements is not None else None,
                 financial_alerts=financial_alerts(statements) if statements is not None else [],
-                unusual=unusual
+                unusual=unusual, unit=unit
             )
             st.download_button("Télécharger le rapport PDF", data=pdf,
                 file_name="FinSentinel_Diagnostic.pdf", mime="application/pdf",
@@ -490,7 +509,8 @@ PAGES = [
     ("Stress Testing", "03   Simulations"),
     ("Portfolio Monitor", "04   Portefeuille"),
     ("Model Laboratory", "05   Laboratoire IA"),
-    ("Méthodologie", "06   Méthodologie")
+    ("Méthodologie", "06   Méthodologie"),
+    ("Démonstration", "07   Mode soutenance")
 ]
 
 def navigate(destination):
@@ -598,7 +618,7 @@ elif page == "Diagnostic individuel":
 
     mode = st.radio(
         "Mode de saisie",
-        ["États financiers", "Ratios directs"],
+        ["États financiers", "Importer Excel", "Ratios directs"],
         horizontal=True
     )
 
@@ -636,6 +656,7 @@ elif page == "Diagnostic individuel":
                 "Les valeurs préchargées sont fictives."
             )
 
+            unit = st.selectbox("Unité monétaire commune", UNITS, index=2)
             values = {}
             groups = [
                 ("Compte de résultat", ["sales","previous_sales","variable_costs","fixed_costs","depreciation","other_ebit","interest","tax_rate"]),
@@ -666,14 +687,34 @@ elif page == "Diagnostic individuel":
 
                 st.session_state["financial_base"] = values
                 st.session_state["financial_name"] = name
+                st.session_state["financial_unit"] = unit
 
                 st.session_state["diagnosis"] = (
-                    x, "Core", name, values
+                    x, "Core", name, values, unit
                 )
 
             except Exception as error:
                 st.error(str(error))
 
+    elif mode == "Importer Excel":
+        st.markdown("### Importer les états financiers")
+        st.caption("Télécharge le modèle, remplis la colonne Valeur, puis importe le fichier. Les codes et les montants sont vérifiés avant toute prédiction. Les formules Excel ne sont pas acceptées.")
+        t1, t2 = st.columns(2)
+        t1.download_button("Modèle Excel vierge", financial_template(), "FinSentinel_Modele.xlsx", mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
+        t2.download_button("Exemple Atlas Industries", financial_template(ATLAS), "FinSentinel_Atlas.xlsx", mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
+        workbook = st.file_uploader("Importer le modèle complété", type=["xlsx"], key="financial_workbook")
+        if st.button("Analyser le fichier Excel", type="primary", disabled=workbook is None):
+            st.session_state.pop("diagnosis", None)
+            try:
+                name, unit, values = read_financial_template(workbook.getvalue())
+                x = calculate_core_ratios(values)
+                st.session_state["financial_base"] = values
+                st.session_state["financial_name"] = name
+                st.session_state["financial_unit"] = unit
+                st.session_state["diagnosis"] = (x, "Core", name, values, unit)
+                st.success("Fichier accepté : bilan équilibré et 14 ratios calculés.")
+            except Exception as error:
+                st.error("Importation refusée : " + str(error))
     else:
 
         scope = st.selectbox(
@@ -744,6 +785,7 @@ elif page == "Diagnostic individuel":
     if "diagnosis" in st.session_state:
 
         try:
+            st.caption("Résultat de la dernière analyse soumise.")
             show_diagnosis(*st.session_state["diagnosis"])
         except Exception as error:
             st.error(str(error))
@@ -773,6 +815,8 @@ elif page == "Stress Testing":
         else st.session_state["financial_base"]
     )
 
+    unit = "MDH" if selected == options[0] else st.session_state.get("financial_unit", "Unité de saisie")
+    st.caption(f"Montants dans l’unité : {unit}")
     preset = st.selectbox(
         "Scénario financier",
         list(SCENARIOS.keys())
@@ -981,6 +1025,37 @@ elif page == "Stress Testing":
         except Exception as error:
             st.error(str(error))
 
+    st.divider()
+    st.markdown("### Laboratoire de sensibilité")
+    st.caption("Comparaison calculée par le modèle Core. Les scénarios prédéfinis utilisent les montants numériques d’Atlas : le comparatif standard est réservé à Atlas Industries.")
+    if selected == options[0]:
+        if st.button("Comparer les dix scénarios", key="compare_all"):
+            with st.spinner("Calcul des scénarios…"):
+                st.session_state["studio_compare"] = compare_scenarios(base, SCENARIOS, get_bundle("Core"), get_ranges("Core"))
+        if "studio_compare" in st.session_state:
+            comp = st.session_state["studio_compare"]
+            display_comp = comp[["Scenario","Statut","Resultat_net","Tresorerie_residuelle_theorique","Besoin_financement","Probabilite_calibree","Altman_Z"]].copy()
+            display_comp["Risque estimé (%)"] = display_comp.pop("Probabilite_calibree")*100
+            valid = display_comp.dropna(subset=["Risque estimé (%)"])
+            fig = px.bar(valid, x="Risque estimé (%)", y="Scenario", orientation="h", color_discrete_sequence=[TEAL])
+            fig.update_layout(height=380)
+            st.plotly_chart(style_chart(fig), use_container_width=True)
+            st.dataframe(display_comp, hide_index=True, use_container_width=True)
+            download_csv(comp,"FinSentinel_Comparaison_Scenarios.csv")
+    signature = json.dumps(base, sort_keys=True)
+    if st.button("Calculer les 42 combinaisons", key="matrix_run"):
+        with st.spinner("Calcul des 42 scénarios…"):
+            st.session_state["studio_grid"] = (signature, sensitivity_grid(base, get_bundle("Core"), get_ranges("Core")))
+    if "studio_grid" in st.session_state and st.session_state["studio_grid"][0] == signature:
+        grid = st.session_state["studio_grid"][1]
+        metric = st.selectbox("Indicateur de la matrice", ["Risque estimé (%)","Résultat net","Besoin de financement"], key="grid_metric")
+        matrix = grid.pivot(index="Ventes (%)",columns="Coûts variables (%)",values=metric).sort_index(ascending=False)
+        fig = px.imshow(matrix, text_auto=".1f", aspect="auto", color_continuous_scale="RdYlGn" if metric=="Résultat net" else "YlOrRd", color_continuous_midpoint=0 if metric=="Résultat net" else None, labels={"color":metric})
+        fig.update_layout(height=440)
+        st.plotly_chart(style_chart(fig), use_container_width=True)
+        st.caption("Cases vides : score indisponible. Le modèle n’est pas nécessairement monotone. Les résultats ne sont pas causaux.")
+        st.dataframe(grid, hide_index=True, use_container_width=True)
+        download_csv(grid,"FinSentinel_Matrice_Sensibilite.csv")
     st.caption(
         "Scénarios hypothétiques du même exercice. "
         "Les variations du score ne sont pas des effets causaux."
@@ -1164,6 +1239,27 @@ elif page == "Model Laboratory":
 
     notice()
 
+
+# PAGE 7 : DEMONSTRATION
+
+elif page == "Démonstration":
+    hero("FinSentinel · Démonstration", "Un parcours guidé pour présenter le projet de la donnée à la décision.")
+    st.caption("Utilisez exclusivement les données fictives de démonstration pour la soutenance.")
+    steps = [
+        ("01","Présenter la démarche scientifique","Comparer les modèles sur le test historique.","Accueil"),
+        ("02","Diagnostiquer Atlas Industries","Conserver les comptes préremplis, lancer le diagnostic puis afficher SHAP et le PDF.","Diagnostic individuel"),
+        ("03","Simuler une crise commerciale","Choisir une baisse des ventes de 20 %, puis observer la trésorerie, le résultat et le risque.","Stress Testing"),
+        ("04","Comparer les scénarios","Calculer la matrice de sensibilité et montrer la limite du modèle face au retard client.","Stress Testing"),
+        ("05","Prioriser les dossiers","Afficher le portefeuille de six profils fictifs et modifier la capacité de surveillance.","Portfolio Monitor"),
+        ("06","Conclure sur les limites","Expliquer la dépendance aux données manquantes et l’absence de validation marocaine.","Méthodologie")
+    ]
+    for number,title,description,destination in steps:
+        with st.container(border=True):
+            a,b = st.columns([3,1])
+            a.markdown(f"**{number} · {title}**")
+            a.caption(description)
+            b.button("Ouvrir", key="demo_step_"+number, use_container_width=True, on_click=navigate, args=(destination,))
+    notice()
 
 # PAGE 6 : METHODOLOGIE
 
