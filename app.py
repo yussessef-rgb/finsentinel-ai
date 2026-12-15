@@ -34,58 +34,45 @@ ROOT = Path(__file__).resolve().parent
 ASSETS = ROOT / "assets"
 MODELS = ROOT / "models"
 
-TEAL = "#45D4B5"
-RED = "#F18B81"
-BLUE = "#649BD6"
+TEAL = "#087F74"
+RED = "#C74444"
+BLUE = "#7294BD"
 
 st.markdown("""
 <style>
-.stApp {
-    background: #091422;
-    color: #E6EDF5;
-}
-[data-testid="stSidebar"] {
-    background: #101F31;
-    border-right: 1px solid #25384D;
-}
-.block-container {
-    max-width: 1450px;
-    padding-top: 2rem;
-    padding-bottom: 3rem;
-}
-[data-testid="stMetric"] {
-    background: #14263A;
-    border: 1px solid #284058;
-    padding: 18px;
-    border-radius: 14px;
-}
-[data-testid="stMetricValue"] {
-    color: #45D4B5;
-}
-.hero {
-    background: linear-gradient(120deg,#142E42,#103D40);
-    border: 1px solid #31566B;
-    padding: 32px;
-    border-radius: 20px;
-    margin-bottom: 25px;
-}
-.hero h1 {
-    font-size: 2.5rem;
-    color: #FFFFFF;
-}
-.eyebrow {
-    color: #45D4B5;
-    font-size: 12px;
-    letter-spacing: 2px;
-    font-weight: 700;
-}
-.stButton > button {
-    border-radius: 10px;
-    font-weight: 600;
-}
-h1,h2,h3 {
-    letter-spacing: -0.5px;
-}
+.stApp {background:#F4F7FB;color:#14263C;}
+[data-testid="stHeader"] {background:rgba(244,247,251,.92);}
+.block-container {max-width:1440px;padding:2.4rem 2.5rem 3rem;}
+[data-testid="stSidebar"] {background:#102338;border-right:1px solid #223C52;}
+[data-testid="stSidebar"] [data-testid="stMarkdownContainer"] p,
+[data-testid="stSidebar"] [data-testid="stMarkdownContainer"] h3,
+[data-testid="stSidebar"] [data-testid="stCaptionContainer"] p {color:#B7C9DB;}
+[data-testid="stSidebar"] button {justify-content:flex-start;border:1px solid transparent;background:transparent;color:#DCE8F4;border-radius:8px;min-height:43px;}
+[data-testid="stSidebar"] button p {color:inherit!important;}
+[data-testid="stSidebar"] button[kind="primary"] {background:#194D51;color:#A4F6E5;border:1px solid #27706D;}
+[data-testid="stSidebar"] button:hover {background:#254159;color:#FFFFFF;}
+[data-testid="stSidebar"] hr {border-color:#345069;}
+.fs-brand {display:flex;align-items:center;gap:12px;margin:8px 0 22px;}
+.fs-mark {background:#164D50;color:#91F1DE;border-radius:12px;padding:9px;display:flex;}
+.fs-brand strong {font-size:20px;color:#FFFFFF;letter-spacing:-.6px;}
+.fs-brand small {display:block;color:#9EB4C9;font-size:10px;letter-spacing:1.6px;}
+.fs-kicker {font-size:11px;letter-spacing:1.8px;font-weight:700;color:#087F74;margin-bottom:5px;}
+.hero {background:linear-gradient(116deg,#102B42 0%,#125256 100%);border:1px solid #1D5961;padding:26px 32px;border-radius:18px;margin-bottom:18px;color:#E0EEF3;position:relative;overflow:hidden;}
+.hero:after {content:"";position:absolute;right:-45px;top:-90px;width:290px;height:290px;border:1px solid #FFFFFF20;border-radius:50%;box-shadow:0 0 0 32px #FFFFFF08,0 0 0 65px #FFFFFF06;pointer-events:none;}
+.hero h1 {font-size:clamp(1.65rem,3vw,2.55rem);line-height:1.12;color:white;margin:8px 0 10px;padding:0;max-width:85%;}
+.hero p {color:#CEE3E8;margin:0;max-width:80%;font-size:.98rem;line-height:1.5;}
+.eyebrow {color:#81E7D2;font-size:11px;letter-spacing:2px;font-weight:700;}
+[data-testid="stMetric"] {background:white;border:1px solid #E0E7EF;padding:17px 18px;border-radius:13px;box-shadow:0 3px 12px #10233806;}
+[data-testid="stMetricValue"] {color:#122B43;font-weight:700;font-size:clamp(1.35rem,2.25vw,2rem);}
+[data-testid="stMetricLabel"] p {color:#52677D;font-size:.85rem;}
+[data-testid="stVerticalBlockBorderWrapper"] {border-radius:14px;}
+[data-testid="stForm"] {background:#FFFFFF;border:1px solid #DCE5EF;border-radius:14px;padding:20px;}
+.stButton > button,.stDownloadButton > button {border-radius:9px;font-weight:600;min-height:40px;}
+h1,h2,h3 {letter-spacing:-.55px;}
+[data-testid="stPlotlyChart"] {border:1px solid #E0E7EF;background:white;border-radius:12px;padding:6px;}
+.fs-module-title {font-weight:700;color:#14263C;font-size:1.05rem;margin-bottom:4px;}
+.fs-module-copy {color:#52677D;font-size:.86rem;line-height:1.45;min-height:3.2em;margin-bottom:8px;}
+@media(max-width:800px) {.block-container {padding:1.3rem 1rem 2rem;}.hero {padding:20px;}.hero h1,.hero p{max-width:100%;}}
 </style>
 """, unsafe_allow_html=True)
 
@@ -253,11 +240,13 @@ def notice():
 
 def style_chart(fig):
     fig.update_layout(
-        template="plotly_dark",
+        template="plotly_white",
         paper_bgcolor="rgba(0,0,0,0)",
         plot_bgcolor="rgba(0,0,0,0)",
-        font_color="#D8E5F3",
-        margin=dict(l=20, r=20, t=35, b=20)
+        font_color="#40566F",
+        margin=dict(l=24, r=24, t=38, b=24),
+        legend_title_text="",
+        hoverlabel=dict(bgcolor="white", font_color="#14263C")
     )
     return fig
 
@@ -307,7 +296,7 @@ def explain_company(x, scope):
         contribution = float(explanation.values[0, j])
 
         records.append({
-            "Indicateur": label_of(variable),
+            "Indicateur": ("Indicateur de disponibilité — " if feature.startswith("missingindicator_") else "") + label_of(variable),
             "Variable_origine": variable,
             "Famille": DICTIONARY.loc[variable, "Famille"],
             "Contribution_SHAP": contribution,
@@ -320,16 +309,16 @@ def explain_company(x, scope):
     details = pd.DataFrame(records)
     details["Impact"] = details["Contribution_points"].abs()
 
-    top = details.nlargest(12, "Impact").copy()
+    top = details.nlargest(12, "Impact").sort_values("Contribution_points").copy()
+    top["Effet sur le score"] = np.where(top["Contribution_points"] > 0, "Aggravant", "Protecteur")
 
     fig = px.bar(
-        top.sort_values("Contribution_points"),
+        top,
         x="Contribution_points",
         y="Indicateur",
         orientation="h",
-        color=top.sort_values("Contribution_points")[
-            "Contribution_points"
-        ].gt(0).map({True:"Aggravant", False:"Protecteur"}),
+        color="Effet sur le score",
+        labels={"Contribution_points":"Contribution au score brut (points de %)", "Indicateur":""},
         color_discrete_map={
             "Aggravant": RED,
             "Protecteur": TEAL
@@ -342,6 +331,7 @@ def explain_company(x, scope):
     )
 
     st.caption(
+        f"Référence SHAP : {float(explanation.base_values[0]):.2%} du score brut. "
         "Contributions SHAP en points du score brut, "
         "avant calibration. Interprétation non causale."
     )
@@ -371,15 +361,38 @@ def show_diagnosis(x, scope, company_name, statements=None):
 
     st.subheader(company_name)
 
-    a, b, c = st.columns(3)
-
-    a.metric(
-        "Estimation calibrée",
-        f'{result["Probabilite_calibree"]:.2%}'
-    )
-
-    b.metric("Altman Z'-Score", f"{z.iloc[0]:.4f}")
-    c.metric("Horizon étudié", "12 mois")
+    p = float(result["Probabilite_calibree"])
+    threshold = float(bundle["decision_threshold"])
+    epsilon = float(bundle["epsilon"])
+    clipped = np.clip(threshold, epsilon, 1-epsilon)
+    calibrated_threshold = float(bundle["calibrator"].predict_proba(
+        [[np.log(clipped/(1-clipped))]])[0, 1])
+    a, b = st.columns([1.15, 1])
+    with a:
+        gauge = go.Figure(go.Indicator(
+            mode="gauge+number",
+            value=p*100,
+            number={"suffix":" %", "valueformat":".2f", "font":{"color":RED if alert else TEAL}},
+            title={"text":"Estimation calibrée · 12 mois", "font":{"size":16}},
+            gauge={"axis":{"range":[0,100]}, "bar":{"color":RED if alert else TEAL},
+                   "bgcolor":"#EDF2F7", "borderwidth":0,
+                   "threshold":{"line":{"color":"#B7791F","width":3},"thickness":.85,"value":calibrated_threshold*100}}
+        ))
+        gauge.update_layout(height=280)
+        st.plotly_chart(style_chart(gauge), use_container_width=True)
+        st.caption(f"Trait ambre : seuil calibré indicatif de {calibrated_threshold:.2%}.")
+    with b:
+        st.metric("Altman Z'-Score", f"{z.iloc[0]:.4f}")
+        st.metric("Score brut du modèle", f'{result["Score_brut"]:.2%}')
+        st.caption(f'{bundle["model_name"]} · {len(bundle["features"])} ratios complets')
+    if statements is not None:
+        f = financial_statements(statements)
+        c1, c2, c3, c4 = st.columns(4)
+        c1.metric("Résultat net", f'{f["net_income"]:.2f}')
+        c2.metric("Trésorerie", f'{f["cash"]:.2f}')
+        c3.metric("Liquidité générale", f'{x["Attr4"].iloc[0]:.2f}×')
+        c4.metric("Endettement", f'{x["Attr2"].iloc[0]:.1%}')
+        st.caption("Montants dans l’unité de saisie ; ratios sans unité.")
 
     if alert:
         st.warning("Alerte IA : surveillance renforcée.")
@@ -387,6 +400,7 @@ def show_diagnosis(x, scope, company_name, statements=None):
         st.info("Aucune alerte selon le seuil expérimental.")
 
     st.write("Zone Altman :", zone)
+    st.caption("L’absence d’alerte ne signifie pas absence de risque. Les probabilités sont expérimentales.")
 
     unusual = check_ranges(x, scope)
 
@@ -442,90 +456,106 @@ def show_diagnosis(x, scope, company_name, statements=None):
     download_csv(export, "FinSentinel_Diagnostic.csv")
 
 
-st.sidebar.markdown("## 🛡️ FinSentinel AI")
-st.sidebar.caption("CORPORATE FINANCIAL INTELLIGENCE")
-st.sidebar.divider()
+PAGES = [
+    ("Accueil", "01   Vue d'ensemble"),
+    ("Diagnostic individuel", "02   Diagnostic entreprise"),
+    ("Stress Testing", "03   Simulations"),
+    ("Portfolio Monitor", "04   Portefeuille"),
+    ("Model Laboratory", "05   Laboratoire IA"),
+    ("Méthodologie", "06   Méthodologie")
+]
 
-page = st.sidebar.radio(
-    "ESPACE DE TRAVAIL",
-    [
-        "Accueil",
-        "Diagnostic individuel",
-        "Stress Testing",
-        "Portfolio Monitor",
-        "Model Laboratory",
-        "Méthodologie"
-    ]
-)
+def navigate(destination):
+    st.session_state["fs_page"] = destination
 
-st.sidebar.divider()
-st.sidebar.caption("Version 0.9 — Research Edition")
-st.sidebar.caption("Aide à la décision financière")
+if "fs_page" not in st.session_state:
+    st.session_state["fs_page"] = "Accueil"
 
+with st.sidebar:
+    st.markdown("""
+    <div class="fs-brand">
+      <div class="fs-mark"><svg width="30" height="32" viewBox="0 0 32 34" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M16 2L29 7V17C29 24 23 29 16 32C9 29 3 24 3 17V7L16 2Z" stroke="currentColor" stroke-width="2"/><path d="M8 19L13 14L17 18L24 10" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div><strong>FinSentinel</strong><small>RISK INTELLIGENCE</small></div>
+    </div>
+    """, unsafe_allow_html=True)
+    st.caption("ESPACE DE TRAVAIL")
+    for destination, title in PAGES:
+        st.button(title, key="nav_" + destination,
+                  type="primary" if st.session_state["fs_page"] == destination else "secondary",
+                  use_container_width=True, on_click=navigate, args=(destination,))
+    st.divider()
+    st.caption("RESEARCH EDITION · 1.0 PREVIEW")
+    st.caption("Prototype académique · Validation interne")
+
+page = st.session_state["fs_page"]
 
 # PAGE 1 : ACCUEIL
 
 if page == "Accueil":
-
-    hero(
-        "Financial Risk Intelligence",
-        "Anticiper la défaillance. Comprendre les signaux. "
-        "Améliorer la décision financière."
-    )
+    st.markdown('<div class="fs-kicker">ESPACE DE TRAVAIL / VUE D’ENSEMBLE</div>', unsafe_allow_html=True)
+    hero("Anticiper aujourd’hui. Décider demain.",
+         "Analyse de la défaillance, intelligence explicable et simulation financière, réunies dans un même espace.")
+    a, b, c = st.columns([1.2, 1.2, 2])
+    a.button("Nouvelle analyse", type="primary", use_container_width=True, on_click=navigate, args=("Diagnostic individuel",))
+    b.button("Simuler un scénario", use_container_width=True, on_click=navigate, args=("Stress Testing",))
+    c.caption("Horizon de prédiction : 12 mois · Prototype de recherche")
 
     benchmark = report_table("Benchmark_final")
-
-    c1, c2, c3, c4 = st.columns(4)
-
-    c1.metric("Observations historiques", "5 850")
-    c2.metric("Core Engine", "14 ratios")
-    c3.metric("Advanced Engine", "64 ratios")
-
+    capacity_table = report_table("Capacite_20pct_test")
+    advanced = None
     if benchmark is not None:
-        best = benchmark["ROC_AUC"].max()
-        c4.metric("Meilleure ROC-AUC", f"{best:.2%}")
-    else:
-        c4.metric("Horizon", "12 mois")
+        advanced = benchmark.loc[benchmark["Modele"] == SCOPES["Advanced"]]
+    best_text = f'{advanced["ROC_AUC"].iloc[0]:.2%}' if advanced is not None and not advanced.empty else "—"
+    recall_text, saving_text = "—", "—"
+    if capacity_table is not None:
+        adv = capacity_table.loc[capacity_table["Modele"] == SCOPES["Advanced"]]
+        alt = capacity_table.loc[capacity_table["Modele"] == "Altman Z-prime"]
+        if not adv.empty and not alt.empty:
+            recall_text = f'{adv["Recall"].iloc[0]:.2%}'
+            if alt["Cout_simule_DH"].iloc[0] > 0:
+                saving_text = f'{1-adv["Cout_simule_DH"].iloc[0]/alt["Cout_simule_DH"].iloc[0]:.2%}'
 
-    st.subheader("Finance traditionnelle vs Machine Learning")
+    st.markdown("### Performance scientifique")
+    st.caption("Test historique réservé · Advanced XGBoost · Résultats non extrapolables automatiquement au Maroc")
+    cols = st.columns(4)
+    cols[0].metric("ROC-AUC", best_text)
+    cols[1].metric("Détection · Top 20 %", recall_text)
+    cols[2].metric("Réduction du coût simulé", saving_text)
+    cols[3].metric("Observations nettoyées", "5 850")
 
-    if benchmark is not None:
+    left, right = st.columns([1.65, 1])
+    with left:
+        st.markdown("#### Comparaison des modèles")
+        if benchmark is not None:
+            frame = benchmark.loc[benchmark["Modele"].isin(["Altman Z-prime", SCOPES["Core"], SCOPES["Advanced"]])].copy()
+            frame["Modele"] = frame["Modele"].replace({"Altman Z-prime":"Altman", SCOPES["Core"]:"Core RF", SCOPES["Advanced"]:"Advanced XGB"})
+            fig = px.bar(frame, x="Modele", y=["ROC_AUC","Average_Precision"], barmode="group", color_discrete_sequence=[TEAL, BLUE], labels={"value":"Performance","variable":"Indicateur","Modele":""})
+            fig.for_each_trace(lambda t: t.update(name={"ROC_AUC":"ROC-AUC","Average_Precision":"Average Precision"}.get(t.name,t.name)))
+            fig.update_yaxes(range=[0,1.05], tickformat=".0%")
+            fig.update_layout(height=330, legend=dict(orientation="h",y=1.12,x=0))
+            st.plotly_chart(style_chart(fig), use_container_width=True)
+    with right:
+        st.markdown("#### Deux moteurs, un objectif")
+        with st.container(border=True):
+            st.markdown("**CORE / Random Forest**")
+            st.metric("Indicateurs requis", "14")
+            st.caption("Analyse à partir des états financiers, simulation et suivi.")
+        with st.container(border=True):
+            st.markdown("**ADVANCED / XGBoost**")
+            st.metric("Indicateurs requis", "64")
+            st.caption("Analyse approfondie à partir de ratios complets.")
 
-        fig = px.bar(
-            benchmark,
-            x="Modele",
-            y=["ROC_AUC", "Average_Precision"],
-            barmode="group",
-            color_discrete_sequence=[TEAL, BLUE]
-        )
-
-        st.plotly_chart(
-            style_chart(fig),
-            use_container_width=True
-        )
-
-    st.subheader("Votre espace d'analyse financière")
-
-    c1, c2, c3 = st.columns(3)
-
-    with c1:
-        st.info(
-            "DIAGNOSTIC\n\n"
-            "Analysez une entreprise à partir de ses comptes."
-        )
-
-    with c2:
-        st.info(
-            "STRESS TESTING\n\n"
-            "Simulez des crises commerciales et financières."
-        )
-
-    with c3:
-        st.info(
-            "PORTFOLIO MONITOR\n\n"
-            "Identifiez les dossiers à examiner en priorité."
-        )
-
+    st.markdown("### Outils d’analyse")
+    modules = [
+        ("Diagnostic individuel","Diagnostic financier","Calculez les ratios, comparez Altman et expliquez les prédictions avec SHAP."),
+        ("Stress Testing","Simulations financières","Testez les chocs sur les ventes, les coûts et la trésorerie."),
+        ("Portfolio Monitor","Surveillance du portefeuille","Classez les dossiers selon la capacité de surveillance.")
+    ]
+    for col, (destination,title,copy) in zip(st.columns(3),modules):
+        with col:
+            with st.container(border=True):
+                st.markdown(f'<div class="fs-module-title">{title}</div><div class="fs-module-copy">{copy}</div>', unsafe_allow_html=True)
+                st.button("Ouvrir le module", key="open_"+destination, use_container_width=True, on_click=navigate, args=(destination,))
     notice()
 
 
@@ -579,18 +609,21 @@ elif page == "Diagnostic individuel":
             )
 
             values = {}
-            columns = st.columns(3)
-
-            for i, (field, value) in enumerate(ATLAS.items()):
-
-                with columns[i % 3]:
-
-                    values[field] = st.number_input(
-                        field_labels.get(field, field),
-                        value=float(value),
-                        step=.01 if field == "tax_rate" else 1.0,
-                        format="%.4f"
-                    )
+            groups = [
+                ("Compte de résultat", ["sales","previous_sales","variable_costs","fixed_costs","depreciation","other_ebit","interest","tax_rate"]),
+                ("Actif du bilan", ["fixed_assets","inventory","receivables","other_current_assets","cash"]),
+                ("Financement et capitaux propres", ["equity","retained_earnings","short_liabilities","long_liabilities"])
+            ]
+            for title, fields in groups:
+                with st.expander(title, expanded=(title == "Compte de résultat")):
+                    columns = st.columns(3)
+                    for i, field in enumerate(fields):
+                        with columns[i % 3]:
+                            values[field] = st.number_input(
+                                field_labels[field], value=float(ATLAS[field]),
+                                step=.01 if field == "tax_rate" else 1.0,
+                                format="%.4f", key="fin_"+field
+                            )
 
             submitted = st.form_submit_button(
                 "Lancer le diagnostic",
@@ -894,13 +927,10 @@ elif page == "Stress Testing":
             comparison = pd.DataFrame([initial, stressed])
 
             fig = px.bar(
-                comparison,
+                comparison.rename(columns={"Resultat_net":"Résultat net","Capitaux_propres":"Capitaux propres","Tresorerie_residuelle_theorique":"Trésorerie théorique"}),
                 x="Scenario",
-                y=[
-                    "Resultat_net",
-                    "Capitaux_propres",
-                    "Tresorerie_residuelle_theorique"
-                ],
+                y=["Résultat net","Capitaux propres","Trésorerie théorique"],
+                labels={"Scenario":"Situation","value":"Montant (unité de saisie)","variable":"Indicateur"},
                 barmode="group",
                 color_discrete_sequence=[TEAL, BLUE, RED]
             )
@@ -962,20 +992,41 @@ elif page == "Portfolio Monitor":
         file_name=f"FinSentinel_{scope}_Template.csv"
     )
 
+    demo = st.checkbox("Charger un portefeuille fictif de démonstration", value=(scope == "Core"), key="demo_"+scope, disabled=(scope != "Core"))
+    if scope == "Advanced":
+        st.caption("La démonstration comptable génère uniquement les 14 ratios de Core.")
+
     uploaded = st.file_uploader(
         "Importer un portefeuille de ratios",
-        type=["csv", "xlsx"]
+        type=["csv", "xlsx"],
+        disabled=demo
     )
 
-    if uploaded:
+    if demo or uploaded is not None:
 
         try:
-
-            data = (
-                pd.read_csv(uploaded)
-                if uploaded.name.endswith(".csv")
-                else pd.read_excel(uploaded)
-            )
+            if demo:
+                cases = [
+                    ("Atlas Industries", {}),
+                    ("Nova Industrie", {"sales_change": -.20}),
+                    ("Horizon Distribution", {"variable_cost_inflation": .15}),
+                    ("Cedar Manufacturing", {"customer_delay_days": 45}),
+                    ("Orion Equipements", {"sales_change": -.25, "variable_cost_inflation": .15, "fixed_cost_change": .05, "customer_delay_days": 45, "inventory_change": .15, "interest_change": 3.0, "new_long_funding": 15}),
+                    ("Lumen Industries", {"sales_change": .15, "variable_cost_inflation": -.05, "fixed_cost_change": -.10, "customer_delay_days": -10})
+                ]
+                rows = []
+                for name, shocks in cases:
+                    simulation = apply_stress(ATLAS, **shocks)
+                    row = calculate_core_ratios(simulation["inputs"]).iloc[0].to_dict()
+                    rows.append({"Entreprise":name, **row})
+                data = pd.DataFrame(rows)
+                st.info("Six profils fictifs dérivés de scénarios comptables d’Atlas. Les scores sont calculés par le modèle, pas inventés.")
+            else:
+                data = (
+                    pd.read_csv(uploaded)
+                    if uploaded.name.lower().endswith(".csv")
+                    else pd.read_excel(uploaded)
+                )
 
             if data.empty:
                 raise ValueError("Le portefeuille est vide.")
@@ -1012,10 +1063,12 @@ elif page == "Portfolio Monitor":
                 int(result["Alerte"].sum())
             )
 
+            st.caption("Le classement Top-K est distinct du seuil fixe. Les scores ne constituent pas des probabilités validées pour une population marocaine.")
             fig = px.bar(
                 result.head(25),
                 x="Entreprise",
                 y="Probabilite_calibree",
+                labels={"Probabilite_calibree":"Estimation calibrée","Prioritaire":"Dossier prioritaire"},
                 color="Prioritaire",
                 color_discrete_map={True:RED, False:TEAL}
             )
@@ -1028,7 +1081,8 @@ elif page == "Portfolio Monitor":
             st.dataframe(
                 result,
                 hide_index=True,
-                use_container_width=True
+                use_container_width=True,
+                column_config={"Probabilite_calibree":st.column_config.NumberColumn("Estimation calibrée (0–1)",format="%.4f"),"Score_brut":st.column_config.NumberColumn("Score brut (0–1)",format="%.4f")}
             )
 
             download_csv(
