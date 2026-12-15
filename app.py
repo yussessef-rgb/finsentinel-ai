@@ -275,7 +275,7 @@ def get_explainer(scope):
     return build_explainer(bundle, background)
 
 
-def explain_company(x, scope):
+def explain_company(x, scope, render=True):
     from explainability_engine import explain_financial_data
 
     from financial_action_engine import (
@@ -308,6 +308,9 @@ def explain_company(x, scope):
 
     details = pd.DataFrame(records)
     details["Impact"] = details["Contribution_points"].abs()
+    details.attrs["reference_shap"] = float(explanation.base_values[0])
+    if not render:
+        return details
 
     top = details.nlargest(12, "Impact").sort_values("Contribution_points").copy()
     top["Effet sur le score"] = np.where(top["Contribution_points"] > 0, "Aggravant", "Protecteur")
@@ -436,11 +439,12 @@ def show_diagnosis(x, scope, company_name, statements=None):
             use_container_width=True
         )
 
+    details = None
     if st.checkbox(
         "Afficher les explications SHAP et les investigations",
         value=False
     ):
-        explain_company(x, scope)
+        details = explain_company(x, scope)
 
     export = pd.DataFrame([{
         "Entreprise": company_name,
@@ -453,6 +457,30 @@ def show_diagnosis(x, scope, company_name, statements=None):
         "Validation_externe": False
     }])
 
+    st.markdown("### Exporter le diagnostic")
+    st.caption("Le rapport rassemble les résultats de cette analyse et les explications du modèle, sans transmission à un service externe.")
+    if st.checkbox("Préparer le rapport PDF professionnel", key="prepare_pdf"):
+        try:
+            from report_engine import build_diagnostic_pdf
+            from financial_action_engine import generate_investigation_plan
+            if details is None:
+                details = explain_company(x, scope, render=False)
+            actions = generate_investigation_plan(details)
+            pdf = build_diagnostic_pdf(
+                company=company_name, model=bundle["model_name"],
+                raw_score=float(result["Score_brut"]), probability=p,
+                alert=alert, altman=float(z.iloc[0]), zone=zone,
+                ratios=table, details=details, actions=actions,
+                reference_shap=details.attrs["reference_shap"],
+                financials=financial_statements(statements) if statements is not None else None,
+                financial_alerts=financial_alerts(statements) if statements is not None else [],
+                unusual=unusual
+            )
+            st.download_button("Télécharger le rapport PDF", data=pdf,
+                file_name="FinSentinel_Diagnostic.pdf", mime="application/pdf",
+                type="primary", key="download_pdf")
+        except Exception as error:
+            st.error("Impossible de générer le rapport : " + str(error))
     download_csv(export, "FinSentinel_Diagnostic.csv")
 
 
