@@ -1,0 +1,19 @@
+{
+    "sales": 120.0,
+    "previous_sales": 110.0,
+    "variable_costs": 72.0,
+    "fixed_costs": 32.0,
+    "depreciation": 4.0,
+    "other_ebit": 0.0,
+    "interest": 4.0,
+    "tax_rate": 0.25,
+    "fixed_assets": 45.0,
+    "inventory": 10.0,
+    "receivables": 20.0,
+    "other_current_assets": 5.0,
+    "cash": 20.0,
+    "equity": 40.0,
+    "retained_earnings": 10.0,
+    "short_liabilities": 30.0,
+    "long_liabilities": 30.0
+}
